@@ -1,44 +1,44 @@
-<img src="ios/SetSolver/Assets.xcassets/AppIcon.appiconset/icon.png" width="96" align="right" alt="App-Symbol">
+<img src="ios/SetSolver/Assets.xcassets/AppIcon.appiconset/icon.png" width="96" align="right" alt="App icon">
 
 # SET Solver
 
-Erkennt die Karten des Kartenspiels **SET** live per Kamera und zeigt alle Sets, die gerade auf dem Tisch liegen.
-Läuft am Mac (Webcam, iPhone als Kamera, Videos, Fotos) und als eigene **iPhone-App** mit etwa 30 Bildern pro Sekunde.
+Detects the cards of the card game **SET** live through a camera and shows every set currently on the table.
+Runs on a Mac (webcam, iPhone as camera, videos, photos) and as a native **iPhone app** at about 30 frames per second.
 
-![Beispiel: neun Karten erkannt, ein Set markiert](docs/demo.jpg)
+![Example: nine cards detected, one set highlighted](docs/demo.jpg)
 
-## So funktioniert's
+## How it works
 
-1. **Karten finden:** Ein kleines YOLO-Modell findet jede Karte und ihre vier Ecken, auch schräg von der Seite.
-2. **Karte lesen:** Jede Karte wird gerade gezogen. Ein zweites Modell liest dann Farbe, Form, Füllung und Anzahl ab und erkennt auch, wenn etwas gar keine Karte ist.
-3. **Sets suchen:** Drei Karten bilden ein Set, wenn jede Eigenschaft bei allen gleich oder bei allen verschieden ist.
+1. **Find the cards:** A small YOLO model finds each card and its four corners, even when viewed at an angle.
+2. **Read the cards:** Each card is warped flat. A second model then reads colour, shape, shading and number, and also recognises when something is not a card at all.
+3. **Find the sets:** Three cards form a set if each property is either the same on all three or different on all three.
 
-Trainiert wurde fast nur mit **künstlich erzeugten Bildern**: Alle 81 Karten wurden als Vektorgrafik nachgebaut und in zufällige Szenen gerendert. Dazu kommen zufälliges Licht, Blickwinkel, Schatten und Unschärfe. Getestet wird mit echten Fotos.
+The models were trained almost entirely on **synthetic images**: all 81 cards were rebuilt as vector graphics and rendered into random scenes, with random lighting, viewing angles, shadows and blur. Testing is done on real photos.
 
-## Ausprobieren
+## Try it
 
-**Am Mac** (Python 3.14):
+**On a Mac** (Python 3.14):
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/live.py --list-cameras     # Kameras anzeigen
-.venv/bin/python scripts/live.py --source 0         # live mit Kamera 0
-.venv/bin/python scripts/live.py --source video.mov # oder ein Video / Foto / Ordner
+.venv/bin/python scripts/live.py --list-cameras     # list cameras
+.venv/bin/python scripts/live.py --source 0         # live with camera 0
+.venv/bin/python scripts/live.py --source video.mov # or a video / photo / folder
 ```
 
-Tasten: `q` beenden, Leertaste Pause, `a` alle Sets / einzeln, Tab nächstes Set, `s` Bild speichern.
+Keys: `q` quit, space pause, `a` all sets / one at a time, Tab next set, `s` save image.
 
-**iPhone:** Öffne `ios/SetSolver.xcodeproj` in Xcode, wähle unter *Signing & Capabilities* dein Team (eine kostenlose Apple-ID reicht), stecke das iPhone an und drücke ▶ Run.
-In der App wechselst du mit 1× / 0.5× zur Weitwinkelkamera. Tippen aufs Bild zeigt das nächste Set.
+**iPhone:** Open `ios/SetSolver.xcodeproj` in Xcode, select your team under *Signing & Capabilities* (a free Apple ID is enough), connect your iPhone and press ▶ Run.
+In the app, switch to the wide-angle camera with 1× / 0.5×. Tap the image to show the next set.
 
-## Aufbau
+## Structure
 
-| Ordner | Inhalt |
+| Folder | Contents |
 | --- | --- |
-| `setcards/` | Kartenmodell, Renderer, Szenengenerator, Klassifikator, Live-Pipeline, Set-Logik |
-| `scripts/` | Daten erzeugen, trainieren, auswerten, Live-Erkennung, Export fürs iPhone |
-| `models/` | trainierte Modelle (Detektor, Klassifikator) |
-| `ios/` | iPhone-App (SwiftUI + CoreML) |
-| `docs/projektplan.md` | Plan, Zwischenstände und Messergebnisse |
+| `setcards/` | Card model, renderer, scene generator, classifier, live pipeline, set logic |
+| `scripts/` | Data generation, training, evaluation, live detection, export for iPhone |
+| `models/` | Trained models (detector, classifier) |
+| `ios/` | iPhone app (SwiftUI + CoreML) |
+| `docs/projektplan.md` | Project plan, progress notes and measurements (in German) |
 
-Modelle für die App aktualisieren: `.venv-coreml/bin/python scripts/export_coreml.py`. Das braucht eine eigene Umgebung mit Python 3.12, weil es coremltools noch nicht für 3.14 gibt. Danach in Xcode einfach neu bauen.
+To update the models for the app: `.venv-coreml/bin/python scripts/export_coreml.py`. This needs a separate environment with Python 3.12, because coremltools is not yet available for 3.14. Then simply rebuild in Xcode.
